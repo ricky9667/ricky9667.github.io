@@ -144,6 +144,23 @@
     roll();
   }
 
+  /**
+   * Replace each card's description with its GitHub repo's "About" text. The
+   * text in the HTML stays when the request fails or is rate limited
+   * (60 requests an hour per IP without a token), or the repo has none.
+   */
+  function initRepoDescriptions() {
+    for (const text of document.querySelectorAll(".card__text[data-repo]")) {
+      fetch(`https://api.github.com/repos/${text.dataset.repo}`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((repo) => {
+          const description = repo?.description?.trim();
+          if (description) text.textContent = description;
+        })
+        .catch(() => {});
+    }
+  }
+
   function initFooterYear() {
     const year = document.getElementById("year");
     if (year) year.textContent = String(new Date().getFullYear());
@@ -153,5 +170,6 @@
   initBrand();
   initCardGlow();
   initScramble();
+  initRepoDescriptions();
   initFooterYear();
 })();
